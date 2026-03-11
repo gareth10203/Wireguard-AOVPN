@@ -1,0 +1,9 @@
+# WireGuard config files (contain private keys)
+*.conf
+!*.conf.example
+
+# Log files
+*.log
+
+# macOS
+.DS_Store
