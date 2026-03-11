@@ -1,6 +1,6 @@
 # WireGuard Auto-Connect for Windows 11
 
-Automatically enables a WireGuard VPN tunnel when you leave a trusted Wi-Fi network, and disables it when you reconnect. Fully automated — no user interaction required after setup.
+Automatically enables a WireGuard VPN tunnel when you leave a trusted Wi-Fi network, and disables it when you reconnect. Fully automated — no user interaction required after setup. Includes a system tray icon with status notifications.
 
 ## How It Works
 
@@ -22,8 +22,9 @@ Automatically enables a WireGuard VPN tunnel when you leave a trusted Wi-Fi netw
 | File | Purpose |
 |------|---------|
 | `WireGuard-AutoConnect.ps1` | Main monitor script (runs continuously) |
-| `Setup-AutoConnect.ps1` | One-time setup: installs service + scheduled task |
-| `Uninstall-AutoConnect.ps1` | Removes scheduled task and optionally the tunnel service |
+| `WireGuard-TrayIcon.ps1` | System tray icon — shows VPN status, notifications, right-click menu |
+| `Setup-AutoConnect.ps1` | One-time setup: installs service + scheduled tasks |
+| `Uninstall-AutoConnect.ps1` | Removes scheduled tasks and optionally the tunnel service |
 | `wg0.conf.example` | Example WireGuard config — copy to `wg0.conf` and fill in your values |
 
 ## Quick Start
@@ -59,8 +60,9 @@ The setup will:
 - Ask for your trusted Wi-Fi SSID
 - Ask for the path to your `.conf` file
 - Install the WireGuard tunnel as a Windows service (set to Manual start)
-- Create a scheduled task that runs at system startup as `NT AUTHORITY\SYSTEM`
-- Optionally start the monitor immediately
+- Create a scheduled task that runs the monitor at system startup as `NT AUTHORITY\SYSTEM`
+- Create a scheduled task for the tray icon (runs at user logon)
+- Optionally start the monitor and tray icon immediately
 
 ### 4. That's it
 
@@ -74,10 +76,23 @@ Edit the variables at the top of `WireGuard-AutoConnect.ps1`:
 |----------|---------|-------------|
 | `$TrustedSSID` | `"MyHomeWiFi"` | SSID of the Wi-Fi network where VPN should be **off** |
 | `$TunnelName` | `"wg0"` | Tunnel name (must match your `.conf` filename) |
-| `$TunnelConfigPath` | `"C:\WireGuard\wg0.conf"` | Full path to the WireGuard config |
+| `$TunnelConfigPath` | `$PSScriptRoot\wg0.conf` | Full path to the WireGuard config (defaults to same folder as script) |
 | `$CheckIntervalSec` | `10` | Poll interval in seconds |
 | `$LogFile` | `%ProgramData%\...` | Log file path |
 | `$MaxLogSizeMB` | `5` | Log rotation threshold |
+
+## System Tray Icon
+
+The tray icon (`WireGuard-TrayIcon.ps1`) runs in the user's session and provides:
+
+- **Green shield** (W) — VPN connected
+- **Red shield** (W) — VPN disconnected
+- **Grey shield** (?) — Status unknown / service not installed
+- **Balloon notifications** when the tunnel connects or disconnects
+- **Right-click menu** — view status, open logs, open WireGuard GUI, force start/stop tunnel, exit
+- **Double-click** — opens the log file
+
+The tray icon is registered as a separate scheduled task (`WireGuard-AutoConnect-TrayIcon`) that runs at user logon.
 
 ## Management
 
